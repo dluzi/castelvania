@@ -176,39 +176,47 @@ button:hover {
 }
 
 @media (any-pointer: coarse) and (orientation: landscape) {
-  .game-shell:not(.is-title) {
+  .game-shell {
+    --touch-top: max(10px, env(safe-area-inset-top));
+    --touch-right: max(10px, env(safe-area-inset-right));
+    --touch-bottom: max(10px, env(safe-area-inset-bottom));
+    --touch-left: max(10px, env(safe-area-inset-left));
+    --touch-button-height: clamp(56px, 16dvh, 76px);
+    position: relative;
     height: auto;
     grid-template-rows: 100dvh auto;
     padding: 0;
   }
 
-  .game-shell:not(.is-title) .canvas-wrap {
+  .canvas-wrap {
     position: relative;
     grid-template-rows: minmax(0, 1fr);
   }
 
-  .game-shell:not(.is-title) .game-screen {
+  .game-screen,
+  .canvas-wrap:fullscreen .game-screen {
     display: block;
   }
 
-  .game-shell:not(.is-title) .game-screen canvas {
+  .game-screen canvas {
     width: 100%;
     height: 100%;
   }
 
-  .game-shell:not(.is-title) #touch-controls {
+  #touch-controls {
     position: absolute;
     z-index: 1;
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
-    left: max(10px, env(safe-area-inset-left));
+    right: var(--touch-right);
+    bottom: var(--touch-bottom);
+    left: var(--touch-left);
     width: auto;
+    justify-self: stretch;
     padding: 0;
     gap: 8px;
     pointer-events: none;
   }
 
-  .game-shell:not(.is-title) .touch-row {
+  .touch-row {
     gap: 6px;
   }
 
@@ -217,7 +225,7 @@ button:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .game-shell:not(.is-title) #touch-controls button {
+  #touch-controls button {
     min-width: 48px;
     min-height: 48px;
     padding: 4px 8px;
@@ -226,17 +234,36 @@ button:hover {
     pointer-events: auto;
   }
 
-  .game-shell:not(.is-title) #touch-controls button:not(:active) {
+  #touch-controls button:not(:active) {
     background: rgb(33 26 49 / 74%);
   }
 
-  .game-shell:not(.is-title) #touch-controls .touch-main button {
+  #touch-controls .touch-main button,
+  .is-title #touch-controls [data-code="Enter"] {
     min-width: clamp(56px, 10vw, 76px);
-    min-height: clamp(56px, 16dvh, 76px);
+    min-height: var(--touch-button-height);
   }
 
-  .game-shell:not(.is-title) #touch-controls [data-code^="Arrow"] {
+  #touch-controls [data-code^="Arrow"] {
     font-size: 1.5rem;
+  }
+
+  .is-title #touch-controls {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  .is-title .game-controls {
+    position: absolute;
+    top: var(--touch-top);
+    right: var(--touch-right);
+    width: min(35%, 24rem);
+    max-height: calc(100dvh - var(--touch-top) - var(--touch-bottom) - var(--touch-button-height) - 8px);
+    padding: 0 8px 8px;
+    border: 1px solid #55415f;
+    border-radius: 8px;
+    background: rgb(9 9 22 / 82%);
   }
 }
 
