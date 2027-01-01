@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Castelvania tra Pranzi e Cenette — platform gotico HTML5">
   <title>Castelvania tra Pranzi e Cenette</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <main class="game-shell is-title">
@@ -16,20 +16,23 @@
           <div id="loading">Caricamento…</div>
         </div>
         <section id="touch-controls" aria-label="Comandi touch">
-          <div class="touch-row">
+          <div class="touch-row touch-tools">
             <button type="button" data-code="Enter" aria-label="Avvia, continua o riprova">Avanti</button>
-            <button type="button" data-code="KeyP" class="touch-play" aria-label="Pausa o riprendi">Pausa</button>
-            <button type="button" data-code="KeyQ" class="touch-play">Cambia arma</button>
-            <button type="button" data-code="KeyE" class="touch-play">Cambia magia</button>
-            <button type="button" data-code="KeyR" class="touch-play" aria-label="Riavvia passaggio">↺</button>
-            <button type="button" data-code="KeyF" class="touch-play" aria-label="Attiva o esci da schermo intero">⛶</button>
+            <button type="button" id="touch-menu" class="touch-play" aria-label="Altri comandi" aria-controls="touch-options" aria-expanded="false">⋯</button>
+            <div id="touch-options" class="touch-play touch-row">
+              <button type="button" data-code="KeyP" aria-label="Pausa o riprendi">Pausa</button>
+              <button type="button" data-code="KeyQ">Cambia arma</button>
+              <button type="button" data-code="KeyE">Cambia magia</button>
+              <button type="button" data-code="KeyR" aria-label="Riavvia passaggio">↺</button>
+              <button type="button" data-code="KeyF" aria-label="Attiva o esci da schermo intero">⛶</button>
+            </div>
           </div>
           <div class="touch-row touch-main">
-            <div class="touch-row">
+            <div class="touch-row touch-move">
               <button type="button" data-code="ArrowLeft" aria-label="Sinistra o passaggio precedente">←</button>
               <button type="button" data-code="ArrowRight" aria-label="Destra o passaggio successivo">→</button>
             </div>
-            <div class="touch-row touch-play">
+            <div class="touch-row touch-play touch-actions">
               <button type="button" data-code="ArrowUp" aria-label="Salta">↑</button>
               <button type="button" data-code="KeyJ">Spada</button>
               <button type="button" data-code="KeyK" aria-label="Lancio, tieni premuto per caricare">Lancio</button>
@@ -72,7 +75,7 @@
   <script src="src/effects.js" defer></script>
   <script src="src/combat.js" defer></script>
   <script src="src/dialogue.js" defer></script>
-  <script src="src/game.js" defer></script>
+  <script src="src/game.js?v=3" defer></script>
   <script src="src/main.js" defer></script>
 </body>
 </html>

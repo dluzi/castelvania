@@ -94,8 +94,12 @@
     }
 
     bindTouchControls() {
+      const menu = document.querySelector("#touch-menu");
+      menu?.addEventListener("click", () => {
+        menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+      });
       const heldCodes = ["ArrowLeft", "ArrowRight", "ArrowUp", "KeyJ", "KeyK", "KeyL"];
-      for (const button of document.querySelectorAll("#touch-controls button")) {
+      for (const button of document.querySelectorAll("#touch-controls button[data-code]")) {
         const code = button.dataset.code;
         const held = heldCodes.includes(code);
 
