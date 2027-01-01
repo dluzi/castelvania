@@ -92,6 +92,14 @@ button:hover {
 }
 
 @media (any-pointer: coarse) {
+  .game-shell {
+    --shell-padding: clamp(4px, 1vw, 14px);
+    padding: max(var(--shell-padding), env(safe-area-inset-top))
+      max(var(--shell-padding), env(safe-area-inset-right))
+      max(var(--shell-padding), env(safe-area-inset-bottom))
+      max(var(--shell-padding), env(safe-area-inset-left));
+  }
+
   .controls.keyboard-help {
     display: none;
   }
@@ -164,6 +172,71 @@ button:hover {
 
   .is-title #touch-controls .touch-play {
     display: none;
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) {
+  .game-shell:not(.is-title) {
+    height: auto;
+    grid-template-rows: 100dvh auto;
+    padding: 0;
+  }
+
+  .game-shell:not(.is-title) .canvas-wrap {
+    position: relative;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .game-shell:not(.is-title) .game-screen {
+    display: block;
+  }
+
+  .game-shell:not(.is-title) .game-screen canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .game-shell:not(.is-title) #touch-controls {
+    position: absolute;
+    z-index: 1;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    width: auto;
+    padding: 0;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .game-shell:not(.is-title) .touch-row {
+    gap: 6px;
+  }
+
+  .game-shell:not(.is-title) .touch-main > .touch-play {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .game-shell:not(.is-title) #touch-controls button {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    border-radius: 8px;
+    pointer-events: auto;
+  }
+
+  .game-shell:not(.is-title) #touch-controls button:not(:active) {
+    background: rgb(33 26 49 / 74%);
+  }
+
+  .game-shell:not(.is-title) #touch-controls .touch-main button {
+    min-width: clamp(56px, 10vw, 76px);
+    min-height: clamp(56px, 16dvh, 76px);
+  }
+
+  .game-shell:not(.is-title) #touch-controls [data-code^="Arrow"] {
+    font-size: 1.5rem;
   }
 }
 
