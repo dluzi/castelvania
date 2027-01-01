@@ -66,11 +66,14 @@ button:hover {
 
 .canvas-wrap {
   --frame: 5px;
-  position: relative;
   width: min(100cqw, calc((100cqh - 2 * var(--frame)) * 16 / 9 + 2 * var(--frame)));
   border: var(--frame) double #a98355;
   box-shadow: 0 0 0 3px #171420, 0 18px 60px #000;
   background: #090916;
+}
+
+.game-screen {
+  position: relative;
 }
 
 .canvas-wrap:fullscreen {
@@ -80,8 +83,88 @@ button:hover {
   background: #05050a;
 }
 
-.canvas-wrap:fullscreen canvas {
+.canvas-wrap:fullscreen .game-screen {
   width: min(100vw, calc(100dvh * 16 / 9));
+}
+
+#touch-controls {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .controls.keyboard-help {
+    display: none;
+  }
+
+  .canvas-wrap {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    place-items: stretch;
+    width: 100%;
+    height: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .canvas-wrap:fullscreen {
+    place-items: stretch;
+  }
+
+  .game-screen,
+  .canvas-wrap:fullscreen .game-screen {
+    display: grid;
+    place-items: center;
+    container-type: size;
+    width: 100%;
+  }
+
+  .game-screen canvas {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+  }
+
+  #touch-controls {
+    display: grid;
+    gap: 4px;
+    width: min(100%, 860px);
+    justify-self: center;
+    padding: 4px;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .touch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .touch-main {
+    justify-content: space-between;
+  }
+
+  #touch-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 3px 5px;
+    font: 600 0.72rem system-ui, sans-serif;
+    border-radius: 5px;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  #touch-controls button:active {
+    background: #73324f;
+  }
+
+  #touch-controls [data-code^="Arrow"] {
+    font-size: 1.25rem;
+  }
+
+  .is-title #touch-controls .touch-play {
+    display: none;
+  }
 }
 
 .is-title .controls {

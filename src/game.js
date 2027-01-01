@@ -9,9 +9,12 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.shell = canvas.closest(".game-shell");
+      this.fullscreenTarget = canvas.closest(".canvas-wrap");
+      this.touchLayout = window.matchMedia("(any-pointer: coarse)");
       this.ctx = canvas.getContext("2d");
       this.ctx.imageSmoothingEnabled = false;
       this.keys = {};
+      this.activeInputs = new Map();
       this.state = "title";
       this.cameraX = 0;
       this.time = 0;
@@ -73,41 +76,98 @@
           ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter", "Space"].includes(event.code)) return;
         const blocked = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"];
         if (blocked.includes(event.code)) event.preventDefault();
-        this.keys[event.code] = true;
-
-        if (event.repeat) return;
-        if (this.state !== "paused") this.audio.unlock();
-        if (event.code === "KeyF") this.fullscreen();
-        if (event.code === "KeyP") {
-          this.togglePause();
-          return;
-        }
-        if (this.state === "title" && (event.code === "ArrowLeft" || event.code === "ArrowRight")) {
-          this.step = Math.max(0, Math.min(this.unlocked, this.step + (event.code === "ArrowRight" ? 1 : -1)));
-          this.reset();
-        }
-        if (this.state === "playing" && ["Space", "KeyW", "ArrowUp"].includes(event.code)) {
-          this.player.jumpBuffer = 0.1;
-        }
-        if (this.state === "playing") this.combat.input(event.code, this);
-        if (event.code === "KeyR") this.begin();
-        if (event.code === "Enter" || event.code === "Space") this.confirm();
+        this.pressInput(event.code, event.code, event.repeat);
       });
-      window.addEventListener("keyup", (event) => {
-        this.keys[event.code] = false;
-        if (this.state === "playing") this.combat.release(event.code, this);
-      });
-      window.addEventListener("blur", () => {
-        this.keys = {};
-        this.combat.charges.clear();
-      });
+      window.addEventListener("keyup", event => this.releaseInput(event.code));
+      window.addEventListener("blur", () => this.clearInputs());
+      this.bindTouchControls();
       for (const element of document.querySelectorAll(".mixer input, .mixer button")) {
         element.addEventListener("pointerup", () => this.canvas.focus({ preventScroll: true }));
       }
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) this.audio.ctx?.suspend();
+        if (document.hidden) {
+          this.clearInputs();
+          this.audio.ctx?.suspend();
+        }
         else if (this.state !== "paused") this.audio.ctx?.resume().catch(() => {});
       });
+    }
+
+    bindTouchControls() {
+      const heldCodes = ["ArrowLeft", "ArrowRight", "ArrowUp", "KeyJ", "KeyK", "KeyL"];
+      for (const button of document.querySelectorAll("#touch-controls button")) {
+        const code = button.dataset.code;
+        const held = heldCodes.includes(code);
+
+        button.addEventListener("pointerdown", event => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          if (held) this.pressInput(code, event.pointerId);
+        });
+        button.addEventListener("pointerup", event => {
+          if (held) {
+            this.releaseInput(event.pointerId);
+          } else if (button.hasPointerCapture(event.pointerId) &&
+              button.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+            // A tap on a second finger need not generate a click.
+            this.activate(code);
+          }
+        });
+        for (const type of ["pointercancel", "lostpointercapture"]) {
+          button.addEventListener(type, event => this.releaseInput(event.pointerId, true));
+        }
+        button.addEventListener("click", event => {
+          if (event.detail !== 0) return;
+          this.pressInput(code, button);
+          this.releaseInput(button);
+        });
+      }
+    }
+
+    pressInput(code, source, repeat = false) {
+      const alreadyHeld = this.keys[code];
+      this.activeInputs.set(source, code);
+      this.keys[code] = true;
+      if (!alreadyHeld && !repeat) this.activate(code);
+    }
+
+    releaseInput(source, canceled = false) {
+      const code = this.activeInputs.get(source);
+      if (!this.activeInputs.delete(source)) return;
+      if ([...this.activeInputs.values()].includes(code)) return;
+      this.keys[code] = false;
+      if (canceled) this.combat.charges.delete(code);
+      else if (this.state === "playing") this.combat.release(code, this);
+    }
+
+    clearInputs() {
+      this.activeInputs.clear();
+      this.keys = {};
+      this.combat.charges.clear();
+      this.player.attackBuffered = false;
+    }
+
+    activate(code) {
+      if (this.state !== "paused") this.audio.unlock();
+      if (code === "KeyF") this.fullscreen();
+      if (code === "KeyP") {
+        this.togglePause();
+        return;
+      }
+      if (this.state === "title" && (code === "ArrowLeft" || code === "ArrowRight")) {
+        this.step = Math.max(0, Math.min(this.unlocked, this.step + (code === "ArrowRight" ? 1 : -1)));
+        this.reset();
+      }
+      if (this.state === "playing" && ["Space", "KeyW", "ArrowUp"].includes(code)) {
+        this.player.jumpBuffer = 0.1;
+      }
+      if (this.state === "playing") {
+        if (code === "KeyJ") this.player.attackBuffered = true;
+        this.combat.input(code, this);
+      }
+      if (code === "KeyR") this.begin();
+      if (code === "Enter" || code === "Space") this.confirm();
     }
 
     loadProgress() {
@@ -138,16 +198,14 @@
     }
 
     fullscreen() {
-      const wrap = this.canvas.parentElement;
-      const change = document.fullscreenElement ? document.exitFullscreen?.() : wrap.requestFullscreen?.();
+      const change = document.fullscreenElement ? document.exitFullscreen?.() : this.fullscreenTarget.requestFullscreen?.();
       change?.catch(() => {});
       this.canvas.focus({ preventScroll: true });
     }
 
     togglePause() {
       if (this.state !== "playing" && this.state !== "paused") return;
-      this.keys = {};
-      this.combat.charges.clear();
+      this.clearInputs();
       this.state = this.state === "playing" ? "paused" : "playing";
       this.audio.paused = this.state === "paused";
       const ctx = this.audio.ctx;
@@ -162,7 +220,8 @@
         this.entrySupply = { ammo: this.combat.ammo, mana: this.combat.mana };
         this.begin();
       } else if (this.state === "won") {
-        if (document.fullscreenElement === this.canvas.parentElement) this.fullscreen();
+        if (document.fullscreenElement === this.fullscreenTarget) this.fullscreen();
+        this.clearInputs();
         this.state = "title";
         this.shell.classList.add("is-title");
         this.heroPicker.hidden = false;
@@ -192,7 +251,7 @@
         this.combat.mana = checkpoint.mana;
         this.combat.pickups = checkpoint.pickups.slice();
       }
-      this.keys = {};
+      this.clearInputs();
       this.state = "playing";
       this.shell.classList.remove("is-title");
       this.heroPicker.hidden = true;
@@ -390,6 +449,7 @@
 
     draw() {
       const ctx = this.ctx;
+      const touch = this.touchLayout.matches;
       ctx.save();
       this.effects.shakeCamera(ctx);
       if (this.index === 0) Level.drawBackground(ctx, this.cameraX, this.time);
@@ -398,7 +458,7 @@
         ctx.restore();
         this.effects.draw(ctx, 0, this.time, this.index);
         const selection = `${this.stage.name.toUpperCase()} · ${this.pass}/${PASSES_PER_STAGE}`;
-        this.drawOverlay(ctx, "Castelvania", "INVIO  /  SPAZIO  PER INIZIARE", selection);
+        this.drawOverlay(ctx, "Castelvania", touch ? "TOCCA AVANTI PER INIZIARE" : "INVIO  /  SPAZIO  PER INIZIARE", selection);
         if (this.unlocked > 0) this.text(ctx, "←  SCEGLI PASSAGGIO  →", 292, 429, 17, "#fff1c8");
         return;
       }
@@ -434,14 +494,16 @@
       ctx.restore();
       this.drawHud(ctx);
 
-      if (this.state === "won") this.drawOverlay(ctx, "Castello liberato", "INVIO  PER RICOMINCIARE", "LA MALEDIZIONE È SPEZZATA");
+      const next = touch ? "AVANTI" : "INVIO";
+      if (this.state === "won") this.drawOverlay(ctx, "Castello liberato", `${next}  PER RICOMINCIARE`, "LA MALEDIZIONE È SPEZZATA");
       if (this.state === "cleared") {
         const firstPass = this.pass === 1;
         this.drawOverlay(ctx, firstPass ? "Passaggio completato" : "Livello completato",
-          firstPass ? "INVIO  PER IL PASSAGGIO 2" : "INVIO  PER PROSEGUIRE", this.stage.name.toUpperCase());
+          firstPass ? `${next}  PER IL PASSAGGIO 2` : `${next}  PER PROSEGUIRE`, this.stage.name.toUpperCase());
       }
-      if (this.state === "paused") this.drawOverlay(ctx, "In pausa", "P  /  INVIO  PER RIPRENDERE", this.stage.name.toUpperCase());
-      if (this.state === "lost" && hero.poseTime > 0.65) this.drawOverlay(ctx, "Sei caduto", "INVIO  PER RIPROVARE",
+      if (this.state === "paused") this.drawOverlay(ctx, "In pausa",
+        touch ? "PAUSA O AVANTI PER RIPRENDERE" : "P  /  INVIO  PER RIPRENDERE", this.stage.name.toUpperCase());
+      if (this.state === "lost" && hero.poseTime > 0.65) this.drawOverlay(ctx, "Sei caduto", `${next}  PER RIPROVARE`,
         this.checkpoint ? "CHECKPOINT ATTIVO" : "IL CASTELLO ATTENDE");
       if (this.state !== "lost") {
         this.dialogue.draw(ctx, this.state === "cleared" || this.state === "won" ? 422 : 123);

@@ -40,6 +40,11 @@ nella Torre.
 | Riavvia il passaggio dall'inizio | `R` |
 | Silenzia / riattiva | `M` |
 
+Su smartphone usa **←** e **→** per muoverti o scegliere un passaggio nel
+menu, e **Avanti** per iniziare, proseguire o riprovare. Puoi muoverti e
+saltare o attaccare insieme. Tieni premuto **Lancio** o **Magia** per
+caricare e rilascia il pulsante per usare l'abilità.
+
 Tieni premuto il salto per raggiungere le piattaforme più alte. L'audio si
 attiva alla prima interazione. Regola musica ed effetti sotto il gioco:
 ogni sigillo aggiunge uno strumento al tema del castello.

@@ -17,6 +17,7 @@
       this.invulnerable = 0;
       this.attackTime = 0;
       this.attackCooldown = 0;
+      this.attackBuffered = false;
       this.walkTime = 0;
       this.pose = "idle";
       this.poseTime = 0;
@@ -47,11 +48,12 @@
       this.jumpHeld = jumpPressed;
       if (!jumpPressed && this.vy < -190) this.vy = -190;
 
-      if (keys.KeyJ && this.attackCooldown <= 0) {
+      if ((keys.KeyJ || this.attackBuffered) && this.attackCooldown <= 0) {
         this.swing++;
         this.attackTime = 0.18;
         this.attackCooldown = 0.34;
       }
+      this.attackBuffered = false;
 
       this.vy = Math.min(this.vy + 1350 * dt, 750);
       window.Collision.moveAndCollide(this, platforms, dt);

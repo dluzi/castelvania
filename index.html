@@ -11,14 +11,38 @@
   <main class="game-shell is-title">
     <div class="game-view">
       <div class="canvas-wrap">
-        <canvas id="game" width="960" height="540" tabindex="0" aria-label="Castelvania tra Pranzi e Cenette. Premi Invio per giocare. Recupera i quattro sigilli, sconfiggi il guardiano e raggiungi il portale."></canvas>
-        <div id="loading">Caricamento…</div>
+        <div class="game-screen">
+          <canvas id="game" width="960" height="540" tabindex="0" aria-label="Castelvania tra Pranzi e Cenette. Premi Invio o tocca per giocare. Recupera i quattro sigilli, sconfiggi il guardiano e raggiungi il portale."></canvas>
+          <div id="loading">Caricamento…</div>
+        </div>
+        <section id="touch-controls" aria-label="Comandi touch">
+          <div class="touch-row">
+            <button type="button" data-code="Enter" aria-label="Avvia, continua o riprova">Avanti</button>
+            <button type="button" data-code="KeyP" class="touch-play" aria-label="Pausa o riprendi">Pausa</button>
+            <button type="button" data-code="KeyQ" class="touch-play">Cambia arma</button>
+            <button type="button" data-code="KeyE" class="touch-play">Cambia magia</button>
+            <button type="button" data-code="KeyR" class="touch-play" aria-label="Riavvia passaggio">↺</button>
+            <button type="button" data-code="KeyF" class="touch-play" aria-label="Attiva o esci da schermo intero">⛶</button>
+          </div>
+          <div class="touch-row touch-main">
+            <div class="touch-row">
+              <button type="button" data-code="ArrowLeft" aria-label="Sinistra o passaggio precedente">←</button>
+              <button type="button" data-code="ArrowRight" aria-label="Destra o passaggio successivo">→</button>
+            </div>
+            <div class="touch-row touch-play">
+              <button type="button" data-code="ArrowUp" aria-label="Salta">↑</button>
+              <button type="button" data-code="KeyJ">Spada</button>
+              <button type="button" data-code="KeyK" aria-label="Lancio, tieni premuto per caricare">Lancio</button>
+              <button type="button" data-code="KeyL" aria-label="Magia, tieni premuto per caricare">Magia</button>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
     <div class="game-controls">
       <fieldset id="hero-picker"><legend>Personaggio</legend></fieldset>
 
-      <section class="controls" aria-label="Controlli">
+      <section class="controls keyboard-help" aria-label="Controlli">
         <span><kbd>A</kbd><kbd>D</kbd> Movimento</span>
         <span><kbd>SPAZIO</kbd> Salto</span>
         <span><kbd>J</kbd> Spada</span>
